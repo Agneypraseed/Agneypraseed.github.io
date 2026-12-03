@@ -29,7 +29,7 @@ const cityCoordinates = {
     "Puducherry, India": { lat: 11.93381, lng: 79.82979 },
 };
 
-// Routes start from a configured city and stay within that country.
+// Starting city for each country's local routes.
 export const routeStartByCountry = {
     Germany: "Berlin, Germany",
     India: "Kozhikode, India",
@@ -75,5 +75,12 @@ export const globeLocations = Object.entries(cityCoordinates).map(([location, co
         hasPhotos: locationsWithPhotos.has(location),
     };
 });
+
+export const travelRoutes = [
+    ...globeLocations
+        .filter(({ country, location }) => routeStartByCountry[country] && routeStartByCountry[country] !== location)
+        .map(({ country, location }) => [routeStartByCountry[country], location]),
+    [routeStartByCountry.India, routeStartByCountry.Germany],
+];
 
 export default travels;

@@ -1,27 +1,12 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { geoCentroid, geoDistance, geoGraticule, geoPath } from "d3-geo";
-import { feature, mesh } from "topojson-client";
-import world from "world-atlas/countries-50m.json";
+import { geoCentroid, geoDistance, geoInterpolate } from "d3-geo";
+import RouteSurface from "./RouteSurface";
 import GlobePlaceReadout from "./GlobePlaceReadout";
 import { createRouteProjection, rotateRouteView, routeRadiusRatio, zoomRouteView } from "./routeGlobeView";
 
-const land = feature(world, world.objects.land);
-const borders = mesh(world, world.objects.countries, (a, b) => a !== b);
-const countries = feature(world, world.objects.countries).features;
-const worldGrid = geoGraticule()();
-const localGrid = geoGraticule().step([2, 2])();
 const degreesPerRadian = 180 / Math.PI;
-const palette = {
-    light: {
-        water: "#fafbfc", land: "#ebedef", visited: "#cfdae5", border: "#ffffff",
-        grid: "#a6b7c42b", outline: "#ccd5dd", route: "#5b82a5",
-    },
-    dark: {
-        water: "#202730", land: "#353e4a", visited: "#495e74", border: "#738497",
-        grid: "#98adc630", outline: "#59697a", route: "#a0c0db",
-    },
-};
+const resumeDelayMs = 800;
 
 function centerOnCities(cities) {
     if (!cities.length) return [10, 35];
@@ -38,119 +23,36 @@ function localPoint(element, event) {
 const distanceBetween = ([x, y], [otherX, otherY]) => Math.hypot(x - otherX, y - otherY);
 const midpoint = ([x, y], [otherX, otherY]) => [(x + otherX) / 2, (y + otherY) / 2];
 
-function drawRoute(context, [x, y], [endX, endY]) {
-    const dx = endX - x;
-    const dy = endY - y;
-    const length = Math.hypot(dx, dy);
-    if (length < 0.75) return;
-
-    const bend = Math.min(Math.max(length * 0.18, 2.4), 25) * (dx < 0 ? 1 : -1);
-    const controlX = (x + endX) / 2 - dy / length * bend;
-    const controlY = (y + endY) / 2 + dx / length * bend;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.quadraticCurveTo(controlX, controlY, endX, endY);
-    context.stroke();
-
-    context.save();
-    // The tangent of a quadratic curve at its midpoint is parallel to the endpoints.
-    context.translate((x + 2 * controlX + endX) / 4, (y + 2 * controlY + endY) / 4);
-    context.rotate(Math.atan2(dy, dx));
-    const arrowScale = Math.min(1, Math.max(0.42, length / 15));
-    context.scale(arrowScale, arrowScale);
-    context.beginPath();
-    context.moveTo(3.5, 0);
-    context.lineTo(-3, -2.5);
-    context.lineTo(-3, 2.5);
-    context.closePath();
-    context.fill();
-    context.restore();
-}
-
-function drawGlobe(canvas, size, radius, projection, view, data, theme) {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const pixels = Math.round(size * ratio);
-    if (canvas.width !== pixels || canvas.height !== pixels) {
-        canvas.width = pixels;
-        canvas.height = pixels;
-    }
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, size, size);
-    const path = geoPath(projection, context);
-    const colors = palette[theme];
-    const center = size / 2;
-    context.save();
-    context.beginPath();
-    context.arc(center, center, radius, 0, Math.PI * 2);
-    context.clip();
-    context.fillStyle = colors.water;
-    context.fillRect(0, 0, size, size);
-
-    for (const [geometry, fill] of [[land, colors.land], [data.highlights, colors.visited]]) {
-        context.beginPath();
-        path(geometry);
-        context.fillStyle = fill;
-        context.fill();
-    }
-
-    for (const [geometry, stroke, width] of [
-        [borders, colors.border, 0.8],
-        [view.zoom > 4 ? localGrid : worldGrid, colors.grid, 0.75],
-    ]) {
-        context.beginPath();
-        path(geometry);
-        context.strokeStyle = stroke;
-        context.lineWidth = width;
-        context.stroke();
-    }
-
-    context.fillStyle = colors.route;
-    context.strokeStyle = colors.route;
-    context.lineWidth = 1.25;
-    for (const [origin, destination] of data.routes) {
-        if (geoDistance(view.center, origin) < Math.PI / 2 && geoDistance(view.center, destination) < Math.PI / 2) {
-            drawRoute(context, projection(origin), projection(destination));
-        }
-    }
-    context.restore();
-
-    context.beginPath();
-    context.arc(center, center, radius, 0, Math.PI * 2);
-    context.strokeStyle = colors.outline;
-    context.lineWidth = 1;
-    context.stroke();
-}
-
-function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick, onClearLocation, selectedLocation }) {
+function RouteGlobe({ darkMode, locations, routes, onLocationClick, onClearLocation, selectedLocation }) {
     const data = useMemo(() => {
         const cities = locations.map(({ lat, lng, ...location }) => ({ ...location, coordinates: [lng, lat] }));
         const byName = new Map(cities.map((city) => [city.location, city]));
         const visitedCountries = new Set(cities.map((city) => city.country));
-        const routes = cities.flatMap((destination) => {
-            const origin = byName.get(routeStartByCountry[destination.country]);
-            if (!origin || origin === destination || origin.country !== destination.country) return [];
-            return [[origin.coordinates, destination.coordinates]];
-        });
         return {
             cities,
-            routes,
-            highlights: {
-                type: "FeatureCollection",
-                features: countries.filter((country) => visitedCountries.has(country.properties.name)),
-            },
+            visitedCountries,
+            routes: routes.map(([from, to]) => {
+                const origin = byName.get(from);
+                const destination = byName.get(to);
+                return {
+                    id: from + to,
+                    curve: geoInterpolate(origin.coordinates, destination.coordinates),
+                    international: origin.country !== destination.country,
+                };
+            }),
             world: { center: centerOnCities(cities), zoom: 1 },
         };
-    }, [locations, routeStartByCountry]);
+    }, [locations, routes]);
 
     const [view, setView] = useState(data.world);
     const [size, setSize] = useState(0);
     const [hoveredLocation, setHoveredLocation] = useState(null);
     const [focusedLocation, setFocusedLocation] = useState(null);
     const stage = useRef(null);
-    const canvas = useRef(null);
+    const resumeAfter = useRef(0);
+    const [visible, setVisible] = useState(false);
+    const [reducedMotion, setReducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const dotted = view.zoom < 2.6;
     const pointers = useRef(new Map());
     const gesture = useRef(null);
     const radius = size * routeRadiusRatio;
@@ -175,8 +77,41 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
         (visibleCities.some((city) => city.location === focusedLocation) ? focusedLocation : null);
 
     useEffect(() => {
-        if (size) drawGlobe(canvas.current, size, radius, projection, view, data, theme);
-    }, [data, projection, radius, size, theme, view]);
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const updateMotion = () => setReducedMotion(motion.matches);
+        motion.addEventListener("change", updateMotion);
+        const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+        observer.observe(stage.current);
+        return () => {
+            observer.disconnect();
+            motion.removeEventListener("change", updateMotion);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (reducedMotion || !visible || focusedLocation) return;
+        // Orbit in longitude and gently vary latitude around the starting tilt.
+        let frame;
+        let last = 0;
+        let elapsed = 0;
+        const tick = (now) => {
+            if (last && now - last >= 32) {
+                const previous = elapsed;
+                const seconds = Math.min(now - last, 80) / 1000;
+                if (!gesture.current && now >= resumeAfter.current) {
+                    elapsed += seconds;
+                    const tilt = 9 * (Math.sin(elapsed / 13) - Math.sin(previous / 13));
+                    setHoveredLocation(null);
+                    setView(current => rotateRouteView(current, seconds * 4 / current.zoom, tilt / current.zoom));
+                }
+                last = now;
+            }
+            if (!last) last = now;
+            frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+    }, [reducedMotion, focusedLocation, visible]);
 
     useEffect(() => {
         const element = stage.current;
@@ -187,6 +122,7 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
             if (view.zoom === 1 && event.deltaY > 0 && !event.ctrlKey) return;
 
             event.preventDefault();
+            resumeAfter.current = performance.now() + resumeDelayMs;
             const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? size : 1;
             const delta = Math.max(-400, Math.min(400, event.deltaY * unit));
             const factor = Math.exp(-delta * 0.002);
@@ -241,6 +177,7 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
 
     const handlePointerMove = (event) => {
         const point = localPoint(event.currentTarget, event);
+        resumeAfter.current = performance.now() + resumeDelayMs;
         if (!pointers.current.has(event.pointerId)) {
             if (!gesture.current && event.pointerType !== "touch") setHoveredLocation(cityAt(point));
             return;
@@ -268,6 +205,7 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
 
     const finishPointer = (event, select) => {
         if (!pointers.current.delete(event.pointerId)) return;
+        resumeAfter.current = performance.now() + resumeDelayMs;
         const active = gesture.current;
         startGesture(active.latest, true);
         if (pointers.current.size) return;
@@ -282,9 +220,11 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
         const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
         if (direction) {
             event.preventDefault();
+            resumeAfter.current = performance.now() + resumeDelayMs;
             setView((current) => rotateRouteView(current, direction[0] * 12 / current.zoom, direction[1] * 12 / current.zoom));
         } else if (event.key === "+" || event.key === "=" || event.key === "-") {
             event.preventDefault();
+            resumeAfter.current = performance.now() + resumeDelayMs;
             setView((current) => zoomRouteView(current, size, current.zoom * (event.key === "-" ? 0.8 : 1.25)));
         }
     };
@@ -307,7 +247,11 @@ function RouteGlobe({ darkMode, locations, routeStartByCountry, onLocationClick,
                 onPointerLeave={() => setHoveredLocation(null)}
                 onKeyDown={handleKeyDown}
             >
-                <canvas ref={canvas} aria-hidden="true" />
+                {size > 0 && (
+                    <RouteSurface size={size} radius={radius} projection={projection} view={view}
+                        data={data} theme={theme} dotted={dotted}
+                        animate={visible && !reducedMotion} />
+                )}
                 {visibleCities.map(({ location, hasPhotos, position: [left, top] }) => (
                     <button
                         key={location}

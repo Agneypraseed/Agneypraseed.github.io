@@ -9,6 +9,6 @@ export const essays = [
         title: "Hello World",
         description: "A short introduction to Agney Praseed’s blog and a note on getting started.",
         // Set to true to include this essay in the blog listing and sitemap.
-        showOnBlog: true,
+        showOnBlog: false,
     },
 ];

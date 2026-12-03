@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import Footer from "../components/Footer";
 import GlobePlaceReadout from "../components/GlobePlaceReadout";
 import PhotoStrip from "../components/PhotoStrip";
-import travels, { globeLocations, routeStartByCountry } from "../data/travels";
+import travels, { globeLocations, travelRoutes } from "../data/travels";
 import useIsMobile from "../hooks/useIsMobile";
 import "./FootprintsPage.css";
 
@@ -85,7 +85,7 @@ const FootprintsPage = ({ darkMode }) => {
                     <RouteGlobe
                         darkMode={darkMode}
                         locations={globeLocations}
-                        routeStartByCountry={routeStartByCountry}
+                        routes={travelRoutes}
                         onLocationClick={handleLocationClick}
                         onClearLocation={clearLocation}
                         selectedLocation={selectedLocation}

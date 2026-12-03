@@ -5,7 +5,7 @@ export const siteName = "Agney Praseed";
 
 const pages = new Map([
     ["/", {
-        title: "Agney Praseed | AI Research & Software Engineering",
+        title: "Agney",
         description: "Agney Praseed is a software engineer and AI researcher in Berlin. Explore his projects in machine learning, computer vision, and full-stack development.",
         structuredData: {
             "@context": "https://schema.org",
