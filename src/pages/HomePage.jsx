@@ -55,7 +55,6 @@ const HomePage = ({ darkMode }) => {
                   />
                 </strong>
               </h1>
-              <p className="home-hero__bio">{homepageIntro}</p>
             </div>
           </div>
 
@@ -110,6 +109,7 @@ const HomePage = ({ darkMode }) => {
         }}
       >
         <Skills darkMode={darkMode} />
+        <p className="home-signature" data-theme={darkMode ? "dark" : "light"}>{homepageIntro}</p>
         <Footer darkMode={darkMode} isHomePage={true} />
       </div>
     </>
