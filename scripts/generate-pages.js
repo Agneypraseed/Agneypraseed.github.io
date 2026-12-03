@@ -11,7 +11,7 @@ const escapeHtml = (value) => value
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-function renderPage({ title, description, canonical, noindex, structuredData }) {
+function renderPage({ title, description, canonical, noindex, structuredData, introduction }) {
     const head = [
         `<title>${escapeHtml(title)}</title>`,
         `<meta name="description" content="${escapeHtml(description)}" />`,
@@ -24,7 +24,9 @@ function renderPage({ title, description, canonical, noindex, structuredData }) 
         structuredData && `<script type="application/ld+json" id="page-structured-data">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>`,
     ].filter(Boolean);
 
-    return template.replace("<!-- page metadata -->", () => head.join("\n        "));
+    return template
+        .replace("<!-- page metadata -->", () => head.join("\n        "))
+        .replace("<!-- page introduction -->", () => introduction ? `<p>${escapeHtml(introduction)}</p>` : "");
 }
 
 const sitemapUrls = [];

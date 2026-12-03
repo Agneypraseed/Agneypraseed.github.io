@@ -5,6 +5,7 @@ import Skills from "../components/Skills";
 import Footer from "../components/Footer";
 import CanvasBackground from "../components/CanvasBackground";
 import useIsMobile from "../hooks/useIsMobile";
+import { homepageIntro } from "../site-seo.js";
 import "./HomePage.css";
 
 const desktopRoles = [
@@ -54,6 +55,7 @@ const HomePage = ({ darkMode }) => {
                   />
                 </strong>
               </h1>
+              <p className="home-hero__bio">{homepageIntro}</p>
             </div>
           </div>
 

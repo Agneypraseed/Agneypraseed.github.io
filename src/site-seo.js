@@ -2,10 +2,12 @@ import { essays, series } from "./content/blog-registry.js";
 
 const siteUrl = "https://agneypraseed.github.io";
 export const siteName = "Agney Praseed";
+export const homepageIntro = "I’m Agney Praseed, a software engineer and AI researcher in Berlin.";
 
 const pages = new Map([
     ["/", {
         title: "Agney",
+        introduction: homepageIntro,
         description: "Agney Praseed is a software engineer and AI researcher in Berlin. Explore his projects in machine learning, computer vision, and full-stack development.",
         structuredData: {
             "@context": "https://schema.org",

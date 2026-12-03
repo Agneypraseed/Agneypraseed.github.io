@@ -90,6 +90,14 @@
   font-weight: 750;
 }
 
+.home-hero__bio {
+  max-width: 38ch;
+  margin: 0.75rem auto 0;
+  font-size: clamp(0.94rem, 1.1vw, 1.05rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 .home-gd-interaction {
   position: absolute;
   inset: 0;
@@ -390,6 +398,8 @@
 }
 
 @media (max-width: 768px) {
+  .home-hero { height: auto; min-height: 100svh; }
+  .home-hero__bio { margin-top: 0; }
   .home-hero__lead { display: contents; }
 
   .home-hero__landscape {
