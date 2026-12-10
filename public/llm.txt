@@ -39,6 +39,7 @@ His current research interests lie in mechanistic interpretability, multimodalit
 
 ## Projects
 
+- **distilLLM** drafts clinical shift handovers offline and cites the original note for each paragraph. The released Qwen3.5-4B LoRA adapter was fine-tuned on 3,000 handovers. [GitHub](https://github.com/Agneypraseed/distilLLM)
 - **NemoDoc**: A local workspace for PDFs and lecture slides. Read and annotate sources, ask questions about a passage or notebook, and create study materials with cited answers tied to source pages. Built with React, TypeScript, PDF.js, and NVIDIA Nemotron. [GitHub](https://github.com/Agneypraseed/NemoDoc)
 - **Nano Curator**: An AI-powered personal stylist. Upload your photo and get curated outfit makeovers, haircut suggestions, and a sustainable fashion report. Built with React, TypeScript, and Gemini. [GitHub](https://github.com/Agneypraseed/Nano-Curator)
 - **Neural Canvas**: Optimization-based neural style transfer that preserves content structure while borrowing texture from a style reference. A frozen VGG-19 guides pixel optimization through content, style, and total-variation losses. Built with Python, PyTorch, and Gradio. [GitHub](https://github.com/Agneypraseed/neural-canvas)

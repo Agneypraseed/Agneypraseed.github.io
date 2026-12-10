@@ -14,6 +14,18 @@ import devdayPhoto4 from "../assets/onstage/devday4.jpeg";
 // Project data
 const projects = [
     {
+        id: 10,
+        title: "distilLLM",
+        description: "Offline clinical handover drafts with a source citation for each paragraph.",
+        tags: ["Qwen3.5-4B", "LoRA", "Distil Labs"],
+        highlights: [
+            "Fine-tuned Qwen3.5-4B on 3,000 handovers. GLM 5.3 Low Thinking scored agreement with reference drafts on 100 held-out notes. The mean score rose from 50.19% to 96.88%.",
+            "Kimi K3.1 Pro checked 60 drafts against the original notes with model identities hidden. Of those drafts, 52 met every review criterion and six contained critical errors.",
+        ],
+        weights: "https://github.com/Agneypraseed/distilLLM/releases/tag/narrative-qwen35-4b-v1",
+        github: "https://github.com/Agneypraseed/distilLLM",
+    },
+    {
         id: 9,
         title: "TabPilot",
         description: "A local-first browser agent for your existing Chrome tabs. It can read pages and work through tasks across tabs while keeping tab access and consequential actions under your control.",
@@ -262,10 +274,10 @@ const ProjectsPage = ({ darkMode }) => {
                             fontSize: isMobile ? "0.85rem" : "0.9rem",
                             lineHeight: "1.5",
                             margin: "0 0 1rem 0",
-                            flex: "1",
+                            flex: project.highlights ? "none" : "1",
                             whiteSpace: "pre-line",
                         }}>
-                            {project.description}
+                            {project.highlights ? <strong>{project.description}</strong> : project.description}
                         </p>
 
                         {/* Tags */}
@@ -305,6 +317,35 @@ const ProjectsPage = ({ darkMode }) => {
                                 </button>
                             )}
                         </div>
+
+                        {project.highlights && (
+                            <ul style={{
+                                color: darkMode ? "rgba(255, 255, 255, 0.8)" : "#374151",
+                                fontSize: isMobile ? "0.85rem" : "0.9rem",
+                                lineHeight: "1.5",
+                                paddingLeft: "1.25rem",
+                                margin: "0 0 1rem",
+                                display: "grid",
+                                gap: "0.5rem",
+                            }}>
+                                {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                            </ul>
+                        )}
+                        {project.weights && (
+                            <a
+                                href={project.weights}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                    alignSelf: "flex-start",
+                                    margin: "auto 0 0.75rem",
+                                    color: darkMode ? "#93c5fd" : "#1d4ed8",
+                                    fontSize: "0.9rem",
+                                }}
+                            >
+                                LoRA adapter weights
+                            </a>
+                        )}
 
                         {/* GitHub Button */}
                         {project.github && (

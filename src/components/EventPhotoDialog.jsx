@@ -27,7 +27,6 @@ const EventPhotoDialog = ({ event, darkMode, onClose }) => {
             ref={dialogRef}
             className={`event-dialog${darkMode ? " event-dialog--dark" : ""}`}
             aria-labelledby="event-photo-title"
-            aria-describedby="event-photo-description"
             onCancel={(e) => { e.preventDefault(); onClose(); }}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
             onKeyDown={(e) => {
@@ -42,9 +41,6 @@ const EventPhotoDialog = ({ event, darkMode, onClose }) => {
                     <div>
                         <p className="event-dialog__eyebrow">NemoDoc · On stage</p>
                         <h2 id="event-photo-title">{event.title}</h2>
-                        <p id="event-photo-description" className="event-dialog__description">
-                            Presenting NemoDoc and sharing what I built.
-                        </p>
                     </div>
                     <button type="button" className="event-dialog__close" onClick={onClose} aria-label="Close event photos">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -52,12 +48,8 @@ const EventPhotoDialog = ({ event, darkMode, onClose }) => {
                         </svg>
                     </button>
                 </header>
-                <figure className="event-dialog__figure">
-                    <img className="event-dialog__photo" src={photo.src} alt={photo.alt} />
-                    <figcaption className="event-dialog__caption">
-                        <span>{photo.alt}</span>
-                        <span aria-live="polite" aria-atomic="true">{String(index + 1).padStart(2, "0")} / {String(event.photos.length).padStart(2, "0")}</span>
-                    </figcaption>
+                <figure className="event-dialog__figure" aria-live="polite" aria-atomic="true">
+                    <img key={photo.src} className="event-dialog__photo" src={photo.src} alt={photo.alt} />
                 </figure>
                 <div className="event-dialog__navigation">
                     <button type="button" className="event-dialog__arrow" onClick={() => move(-1)} aria-label="Previous photo">←</button>
