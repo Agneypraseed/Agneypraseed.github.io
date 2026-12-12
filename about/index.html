@@ -1,8 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/jpeg" href="/assets/avatar-i2bCcigv.jpg" />
+        <script>
+            try {
+                if (localStorage.getItem("darkMode") === "false") {
+                    document.documentElement.dataset.theme = "light";
+                }
+            } catch {
+                // Keep the default dark theme if storage is unavailable.
+            }
+        </script>
+        <style>
+            html { background-color: #f5f0e8; }
+            html[data-theme="dark"] { color-scheme: dark; background-color: #1a1a1a; color: white; }
+        </style>
+        <link rel="icon" type="image/jpeg" href="/assets/favicon-slIc9-Ly.jpg" />
+        
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="MCKwHfsZwh-UMpTUhTwgcSfs5xjs48Neh9AteX4fDN0" />
         <title>About Agney Praseed | AI Research &amp; Software Engineering</title>
@@ -13,8 +27,8 @@
         <meta property="og:description" content="Learn about Agney Praseed’s background in software engineering and his AI research interests in dependable systems and vision-language models. View his CV and profiles." />
         <meta property="og:url" content="https://agneypraseed.github.io/about/" />
         <script type="application/ld+json" id="page-structured-data">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://agneypraseed.github.io/about/","mainEntity":{"@type":"Person","name":"Agney Praseed","sameAs":["https://github.com/Agneypraseed","https://www.linkedin.com/in/agney-praseed/"]}}</script>
-      <script type="module" crossorigin src="/assets/index-Bui1H0jd.js"></script>
-      <link rel="stylesheet" crossorigin href="/assets/index-C9TD6Fna.css">
+      <script type="module" crossorigin src="/assets/index-DPPzE0Zt.js"></script>
+      <link rel="stylesheet" crossorigin href="/assets/index-DlRjBY5B.css">
     </head>
     <body>
         <div id="root"></div>

@@ -1,8 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/jpeg" href="/assets/avatar-i2bCcigv.jpg" />
+        <script>
+            try {
+                if (localStorage.getItem("darkMode") === "false") {
+                    document.documentElement.dataset.theme = "light";
+                }
+            } catch {
+                // Keep the default dark theme if storage is unavailable.
+            }
+        </script>
+        <style>
+            html { background-color: #f5f0e8; }
+            html[data-theme="dark"] { color-scheme: dark; background-color: #1a1a1a; color: white; }
+        </style>
+        <link rel="icon" type="image/jpeg" href="/assets/favicon-slIc9-Ly.jpg" />
+        <link rel="preload" as="image" href="/assets/avatar-BQgsgi9W.webp" fetchpriority="high" data-home-only />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="MCKwHfsZwh-UMpTUhTwgcSfs5xjs48Neh9AteX4fDN0" />
         <title>Agney</title>
@@ -13,11 +27,11 @@
         <meta property="og:description" content="Agney Praseed is a software engineer and AI researcher in Berlin. Explore his projects in machine learning, computer vision, and full-stack development." />
         <meta property="og:url" content="https://agneypraseed.github.io/" />
         <script type="application/ld+json" id="page-structured-data">{"@context":"https://schema.org","@type":"WebSite","name":"Agney Praseed","url":"https://agneypraseed.github.io/"}</script>
-      <script type="module" crossorigin src="/assets/index-Bui1H0jd.js"></script>
-      <link rel="stylesheet" crossorigin href="/assets/index-C9TD6Fna.css">
+      <script type="module" crossorigin src="/assets/index-DPPzE0Zt.js"></script>
+      <link rel="stylesheet" crossorigin href="/assets/index-DlRjBY5B.css">
     </head>
     <body>
-        <div id="root"><p>I’m Agney Praseed, a software engineer and AI researcher in Berlin.</p></div>
+        <div id="root"><div class="home-hero"><noscript><p class="home-signature">I’m Agney Praseed, a software engineer and AI researcher in Berlin.</p></noscript></div></div>
         <script data-goatcounter="https://agney.goatcounter.com/count"
                 data-goatcounter-settings='{"allow_local": false}'
                 async src="//gc.zgo.at/count.js"></script>

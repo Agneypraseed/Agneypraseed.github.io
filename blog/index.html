@@ -1,8 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/jpeg" href="/assets/avatar-i2bCcigv.jpg" />
+        <script>
+            try {
+                if (localStorage.getItem("darkMode") === "false") {
+                    document.documentElement.dataset.theme = "light";
+                }
+            } catch {
+                // Keep the default dark theme if storage is unavailable.
+            }
+        </script>
+        <style>
+            html { background-color: #f5f0e8; }
+            html[data-theme="dark"] { color-scheme: dark; background-color: #1a1a1a; color: white; }
+        </style>
+        <link rel="icon" type="image/jpeg" href="/assets/favicon-slIc9-Ly.jpg" />
+        
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="MCKwHfsZwh-UMpTUhTwgcSfs5xjs48Neh9AteX4fDN0" />
         <title>Blog &amp; Technical Notes | Agney Praseed</title>
@@ -12,8 +26,8 @@
         <meta property="og:title" content="Blog &amp; Technical Notes | Agney Praseed" />
         <meta property="og:description" content="Read essays and notes by Agney Praseed, and find his public collection of technical notes." />
         <meta property="og:url" content="https://agneypraseed.github.io/blog/" />
-      <script type="module" crossorigin src="/assets/index-Bui1H0jd.js"></script>
-      <link rel="stylesheet" crossorigin href="/assets/index-C9TD6Fna.css">
+      <script type="module" crossorigin src="/assets/index-DPPzE0Zt.js"></script>
+      <link rel="stylesheet" crossorigin href="/assets/index-DlRjBY5B.css">
     </head>
     <body>
         <div id="root"></div>

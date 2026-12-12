@@ -1,0 +1,5 @@
+import{r as o,j as n}from"./index-DPPzE0Zt.js";import{u as a}from"./BlogPostPage-Co62yEa4.js";function l({src:t}){const e=o.useRef(null);return o.useEffect(()=>{const r=e.current,i=new MutationObserver(()=>{const s=r.querySelector("#mapmyvisitors-widget");s&&(s.setAttribute("aria-label","Visitor map statistics"),i.disconnect())});i.observe(r,{childList:!0,subtree:!0});const m=requestAnimationFrame(()=>{const s=document.createElement("script");s.id="mapmyvisitors",s.src=t,r.appendChild(s)});return()=>{cancelAnimationFrame(m),i.disconnect(),r.replaceChildren()}},[t]),n.jsx("div",{ref:e,className:"mapmyvisitors-embed"})}function c(t){const e={blockquote:"blockquote",h1:"h1",p:"p",...a(),...t.components};return n.jsxs(n.Fragment,{children:[n.jsx(e.h1,{children:"Hello world."}),`
+`,n.jsxs(e.blockquote,{children:[`
+`,n.jsx(e.p,{children:'“A small beginning is still a beginning"'}),`
+`]}),`
+`,n.jsx(l,{src:"https://mapmyvisitors.com/map.js?d=tGwl0YuHSIMpyubqRdX8N8h5t29HqQmPcDtZ4mrKLl0&cl=ffffff&w=a"})]})}function p(t={}){const{wrapper:e}={...a(),...t.components};return e?n.jsx(e,{...t,children:n.jsx(c,{...t})}):c(t)}export{p as default};
