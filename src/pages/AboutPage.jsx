@@ -26,9 +26,9 @@ const AboutPage = ({ darkMode }) => {
         setTimeout(() => setCopyStatus(null), 3000);
     };
 
-    const HobbyLink = ({ to, text }) => (
-        <Link 
-            to={to} 
+    const HobbyLink = ({ text, ...linkProps }) => (
+        <Link
+            {...linkProps}
             style={{ 
                 color: darkMode ? "#8b5cf6" : "#6366f1", 
                 textDecoration: "none", 
@@ -400,13 +400,13 @@ const AboutPage = ({ darkMode }) => {
                         lineHeight: "1.85",
                         transition: "all 0.3s ease",
                     }}>
-                        Hi, I'm <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>Agney</strong> (he/him), based in Berlin, Germany.
+                        Hi, I&apos;m <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>Agney</strong> (he/him), based in Berlin, Germany.
                         <br /><br />
-                        A <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>software engineer turned AI researcher</strong>, currently pursuing my Master's in Artificial Intelligence. Before diving into research, I have two years of experience as a <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>Software Development Engineer</strong> building production-grade backend systems with Java, Spring Boot, and PostgreSQL, and shipping full-stack features across cloud platforms with AWS and Azure.
+                        A <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>software engineer turned AI researcher</strong>, currently pursuing my Master&apos;s in Artificial Intelligence. Before diving into research, I have two years of experience as a <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>Software Development Engineer</strong> building production-grade backend systems with Java, Spring Boot, and PostgreSQL, and shipping full-stack features across cloud platforms with AWS and Azure.
                         <br /><br />
                         My research goal is to build more explainable and reliable intelligent systems. My primary focus lies in <strong style={{ color: darkMode ? "#ffffff" : "#1a1a1a" }}>machine learning and computer vision</strong>, especially understanding how vision language models reason and respond to structured guidance.
                         <br /><br />
-                        Outside of tech, I'm a huge fan of Real Madrid (Hala Madrid!) and I'm probably a little too immersed in the online world.
+                        Outside of tech, I&apos;m a huge fan of <HobbyLink to="https://laliga-ucl-simulator.streamlit.app/" text="Real Madrid" title="LaLiga + UCL Predictor" /> (Hala Madrid!) and I&apos;m probably a little too immersed in the online world.
                         Other hobbies include <HobbyLink to="/footprints/" text="travelling" />, <HobbyLink to="/books/" text="books" />, <HobbyLink to="/music/" text="music" />, <HobbyLink to="/videos/" text="movies/anime" />.
                     </div>
                 </div>

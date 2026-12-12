@@ -10,7 +10,7 @@ const CursorTrail = () => {
     const positionsRef = useRef(
         Array.from({ length: TRAIL_COUNT }, () => ({ x: -100, y: -100 }))
     );
-    const rafRef = useRef(0);
+    const rafRef = useRef(null);
     const containerRef = useRef(null);
     const { isMobile } = useIsMobile();
 
@@ -34,28 +34,38 @@ const CursorTrail = () => {
             dot.style.transform = `translate(${positions[i].x}px, ${positions[i].y}px)`;
         }
 
-        rafRef.current = requestAnimationFrame(animate);
+        const tail = positions[TRAIL_COUNT - 1];
+        const distance = Math.hypot(tail.x - mouseRef.current.x, tail.y - mouseRef.current.y);
+        rafRef.current = distance > 0.1 ? requestAnimationFrame(animate) : null;
     }, []);
 
     useEffect(() => {
-        // Skip on touch devices or reduced motion
         if (isMobile) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const container = containerRef.current;
 
         const onMouseMove = (e) => {
             mouseRef.current.x = e.clientX;
             mouseRef.current.y = e.clientY;
+            if (rafRef.current === null) rafRef.current = requestAnimationFrame(animate);
         };
 
-        window.addEventListener("mousemove", onMouseMove, { passive: true });
-        rafRef.current = requestAnimationFrame(animate);
-
-        // Show container
-        if (containerRef.current) containerRef.current.style.display = "block";
-
-        return () => {
+        const stop = () => {
             window.removeEventListener("mousemove", onMouseMove);
             cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+            container.style.display = "none";
+        };
+        const syncMotion = () => {
+            if (motion.matches) return stop();
+            container.style.display = "block";
+            window.addEventListener("mousemove", onMouseMove, { passive: true });
+        };
+        syncMotion();
+        motion.addEventListener("change", syncMotion);
+        return () => {
+            motion.removeEventListener("change", syncMotion);
+            stop();
         };
     }, [animate, isMobile]);
 
@@ -89,6 +99,7 @@ const CursorTrail = () => {
                             position: "absolute",
                             top: 0,
                             left: 0,
+                            transform: "translate(-100px, -100px)",
                             width: size,
                             height: size,
                             backgroundColor: "#dc2626",

@@ -4,6 +4,7 @@ import { getPageMetadata, pagePaths, siteName } from "../src/site-seo.js";
 const dist = new URL("../dist/", import.meta.url);
 const homepage = new URL("index.html", dist);
 const template = await readFile(homepage, "utf8");
+const secondaryTemplate = template.replace(/<link\b[^>]*\bdata-home-only\b[^>]*>/g, "");
 
 const escapeHtml = (value) => value
     .replaceAll("&", "&amp;")
@@ -24,9 +25,12 @@ function renderPage({ title, description, canonical, noindex, structuredData, in
         structuredData && `<script type="application/ld+json" id="page-structured-data">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>`,
     ].filter(Boolean);
 
-    return template
+    const intro = introduction
+        ? `<div class="home-hero"><noscript><p class="home-signature">${escapeHtml(introduction)}</p></noscript></div>`
+        : "";
+    return (introduction ? template : secondaryTemplate)
         .replace("<!-- page metadata -->", () => head.join("\n        "))
-        .replace("<!-- page introduction -->", () => introduction ? `<p>${escapeHtml(introduction)}</p>` : "");
+        .replace("<!-- page introduction -->", () => intro);
 }
 
 const sitemapUrls = [];

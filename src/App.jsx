@@ -3,20 +3,19 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import DarkModeToggle from "./components/DarkModeToggle";
 import HomePage from "./pages/HomePage";
-import ProjectsPage from "./pages/ProjectsPage";
-import BlogPage from "./pages/BlogPage";
-import AboutPage from "./pages/AboutPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import BooksPage from "./pages/BooksPage";
-import VideosPage from "./pages/VideosPage";
-import MusicPage from "./pages/MusicPage";
-import SeriesHubPage from "./pages/SeriesHubPage";
-import BlogPostPage from "./pages/BlogPostPage";
 import CursorTrail from "./components/CursorTrail";
 import { getPageMetadata, siteName } from "./site-seo";
 
-// Load the travel globe only when its page is opened, keeping it off the home path.
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const SeriesHubPage = lazy(() => import("./pages/SeriesHubPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const FootprintsPage = lazy(() => import("./pages/FootprintsPage"));
+const BooksPage = lazy(() => import("./pages/BooksPage"));
+const VideosPage = lazy(() => import("./pages/VideosPage"));
+const MusicPage = lazy(() => import("./pages/MusicPage"));
 
 function setHeadTag(tag, attribute, key, valueAttribute, value) {
     const existing = document.head.querySelector(`${tag}[${attribute}="${key}"]`);
@@ -32,7 +31,7 @@ function setHeadTag(tag, attribute, key, valueAttribute, value) {
 }
 
 const AppContent = () => {
-    const [darkMode, setDarkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+    const [darkMode, setDarkMode] = useState(() => document.documentElement.dataset.theme === "dark");
     const { pathname } = useLocation();
     const isHomePage = pathname === "/";
     const lastTrackedPath = useRef(pathname);
@@ -73,41 +72,34 @@ const AppContent = () => {
     const handleDarkModeToggle = () => {
         const newMode = !darkMode;
         setDarkMode(newMode);
-        localStorage.setItem("darkMode", newMode);
-    };
-
-    useEffect(() => {
-        if (darkMode) {
-            document.body.style.backgroundColor = "#1a1a1a";
-            document.body.style.color = "#ffffff";
-        } else {
-            document.body.style.backgroundColor = "#F5F0E8";
-            document.body.style.color = "";
+        document.documentElement.dataset.theme = newMode ? "dark" : "light";
+        try {
+            localStorage.setItem("darkMode", String(newMode));
+        } catch {
+            // Keep the theme active for this visit if storage is unavailable.
         }
-    }, [darkMode]);
+    };
 
     return (
         <>
             <CursorTrail />
             <Navbar darkMode={darkMode} isHomePage={isHomePage} toggleDarkMode={handleDarkModeToggle} />
-            <DarkModeToggle darkMode={darkMode} toggleDarkMode={handleDarkModeToggle} isHomePage={isHomePage} />
-            <Routes>
-                <Route path="/" element={<HomePage darkMode={darkMode} />} />
-                <Route path="/about" element={<AboutPage darkMode={darkMode} />} />
-                <Route path="/projects" element={<ProjectsPage darkMode={darkMode} />} />
-                <Route path="/blog" element={<BlogPage darkMode={darkMode} />} />
-                <Route path="/blog/:seriesId" element={<SeriesHubPage darkMode={darkMode} />} />
-                <Route path="/blog/:seriesId/:slug" element={<BlogPostPage darkMode={darkMode} />} />
-                <Route path="/footprints" element={
-                    <Suspense fallback={<p role="status" style={{ padding: "8rem 1.5rem", textAlign: "center" }}>Loading footprints…</p>}>
-                        <FootprintsPage darkMode={darkMode} />
-                    </Suspense>
-                } />
-                <Route path="/books" element={<BooksPage darkMode={darkMode} />} />
-                <Route path="/videos" element={<VideosPage darkMode={darkMode} />} />
-                <Route path="/music" element={<MusicPage darkMode={darkMode} />} />
-                <Route path="*" element={<NotFoundPage darkMode={darkMode} />} />
-            </Routes>
+            <DarkModeToggle darkMode={darkMode} toggleDarkMode={handleDarkModeToggle} />
+            <Suspense fallback={<p role="status" style={{ padding: "8rem 1.5rem", textAlign: "center" }}>Loading…</p>}>
+                <Routes>
+                    <Route path="/" element={<HomePage darkMode={darkMode} />} />
+                    <Route path="/about" element={<AboutPage darkMode={darkMode} />} />
+                    <Route path="/projects" element={<ProjectsPage darkMode={darkMode} />} />
+                    <Route path="/blog" element={<BlogPage darkMode={darkMode} />} />
+                    <Route path="/blog/:seriesId" element={<SeriesHubPage darkMode={darkMode} />} />
+                    <Route path="/blog/:seriesId/:slug" element={<BlogPostPage darkMode={darkMode} />} />
+                    <Route path="/footprints" element={<FootprintsPage darkMode={darkMode} />} />
+                    <Route path="/books" element={<BooksPage darkMode={darkMode} />} />
+                    <Route path="/videos" element={<VideosPage darkMode={darkMode} />} />
+                    <Route path="/music" element={<MusicPage darkMode={darkMode} />} />
+                    <Route path="*" element={<NotFoundPage darkMode={darkMode} />} />
+                </Routes>
+            </Suspense>
         </>
     );
 };

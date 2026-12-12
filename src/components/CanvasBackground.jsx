@@ -4,6 +4,10 @@ const THEME_TRANSITION_MS = 260;
 const FRAME_MS = 1000 / 60;
 
 const mix = (from, to, progress) => from + (to - from) * progress;
+const mixColor = (light, dark, progress) =>
+    light.map((channel, i) => Math.round(mix(channel, dark[i], progress))).join(",");
+const lightColors = { grid: [43, 68, 105], momentum: [180, 86, 28], adam: [8, 102, 101] };
+const darkColors = { grid: [210, 215, 230], momentum: [255, 240, 230], adam: [180, 190, 210] };
 const clamp = (value, minimum, maximum) =>
     Math.max(minimum, Math.min(maximum, value));
 
@@ -200,41 +204,23 @@ const CanvasBackground = ({ darkMode }) => {
             const projectedGrid = gridAxis.map((x, i) =>
                 gridAxis.map((y, j) => {
                     const point = project(x, y, gridHeights[i][j]);
-                    if (!isMobile) {
-                        top = Math.min(top, point[1]);
-                        bottom = Math.max(bottom, point[1]);
-                    }
+                    top = Math.min(top, point[1]);
+                    bottom = Math.max(bottom, point[1]);
                     return point;
                 }),
             );
 
-            // Fit steeper angles inside the desktop panel, leaving room for the markers.
-            const scale = isMobile
-                ? Math.min(width, height) * 0.47
-                : Math.min(width * 0.65, height * 1.33, height * 0.9 / (bottom - top));
+            // Fit steeper angles inside the panel, leaving room for the markers.
+            const scale = Math.min(width * (isMobile ? 0.5 : 0.65), height * 1.33, height * 0.9 / (bottom - top));
             const originX = width * 0.5;
-            const originY = isMobile
-                ? Math.min(height * 0.25, width * 0.5) + 14
-                : (height - (top + bottom) * scale) * 0.5;
+            const originY = (height - (top + bottom) * scale) * 0.5;
             const screenX = (x) => originX + x * scale;
             const screenY = (y) => originY + y * scale;
-            const markerRadius = clamp(
-                isMobile ? Math.min(width, height) * 0.007 : scale * 0.015,
-                3,
-                5.5,
-            );
+            const markerRadius = clamp(scale * 0.015, 3, 5.5);
 
-            /* ── Line colour based on theme ── */
-            /* Light mode: clean white, reads well on purple/blue bg */
-            /* Dark mode: soft warm grey for subtlety on dark bg */
-            const lineR = Math.round(mix(255, 210, themeProgress));
-            const lineG = Math.round(mix(255, 215, themeProgress));
-            const lineB = Math.round(mix(255, 230, themeProgress));
-            const LINE = `${lineR},${lineG},${lineB}`;
-
-            /* Walker colours — muted, elegant tones that complement both themes */
-            const ACCENT = "255,240,230"; /* soft pearl white — momentum */
-            const INK_DARK = "180,190,210"; /* cool silver — adam */
+            const gridColor = mixColor(lightColors.grid, darkColors.grid, themeProgress);
+            const momentumColor = mixColor(lightColors.momentum, darkColors.momentum, themeProgress);
+            const adamColor = mixColor(lightColors.adam, darkColors.adam, themeProgress);
 
             /* ── Wireframe ── */
             context.lineWidth = isMobile ? 0.72 : 1;
@@ -257,7 +243,7 @@ const CanvasBackground = ({ darkMode }) => {
                         0.06,
                         0.3,
                     );
-                    context.strokeStyle = `rgba(${LINE},${a})`;
+                    context.strokeStyle = `rgba(${gridColor},${a})`;
                     context.stroke();
                 }
             }
@@ -267,7 +253,7 @@ const CanvasBackground = ({ darkMode }) => {
             const fade = fadeRef.current;
 
             walkers.forEach((w, wi) => {
-                const col = wi === 0 ? ACCENT : INK_DARK;
+                const col = wi === 0 ? momentumColor : adamColor;
 
                 /* Trail */
                 if (w.trail.length > 1) {

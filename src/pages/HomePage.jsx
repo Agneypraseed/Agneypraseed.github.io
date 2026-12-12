@@ -1,12 +1,12 @@
-import myAvatar from "../assets/avatar.jpg";
-import blue_bg from "../assets/blue_bg.png";
+import myAvatar from "../assets/avatar.webp";
 import TypedText from "../components/TypedText";
 import Skills from "../components/Skills";
 import Footer from "../components/Footer";
 import CanvasBackground from "../components/CanvasBackground";
-import useIsMobile from "../hooks/useIsMobile";
 import { homepageIntro } from "../site-seo.js";
 import "./HomePage.css";
+
+const names = ["AGNEY", "अग्नेय", "アグネイ", "അഗ്നേയ്"];
 
 const desktopRoles = [
   {
@@ -20,8 +20,6 @@ const desktopRoles = [
 ];
 
 const HomePage = ({ darkMode }) => {
-  const { isMobile } = useIsMobile();
-
   return (
     <>
       <section
@@ -29,9 +27,6 @@ const HomePage = ({ darkMode }) => {
           darkMode ? "home-hero--dark" : "home-hero--light"
         }`}
         aria-labelledby="home-hero-title"
-        style={{
-          "--home-hero-artwork": `url(${blue_bg})`,
-        }}
       >
         <div className="home-hero__content">
           <div className="home-hero__lead">
@@ -44,14 +39,13 @@ const HomePage = ({ darkMode }) => {
                 <span>I&apos;m</span>{" "}
                 <strong className="home-hero__name">
                   <TypedText
-                    strings={["AGNEY", "अग्नेय", "アグネイ", "അഗ്നേയ്"]}
-                    startDelay={300}
+                    strings={names}
+                    startDelay={1200}
                     typeSpeed={100}
                     backSpeed={100}
-                    backDelay={100}
+                    backDelay={900}
                     loop={true}
                     cursorChar={""}
-                    fontSize={isMobile ? 22 : 34}
                   />
                 </strong>
               </h1>

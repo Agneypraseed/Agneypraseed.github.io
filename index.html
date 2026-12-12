@@ -1,8 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/jpeg" href="/src/assets/avatar.jpg" />
+        <script>
+            try {
+                if (localStorage.getItem("darkMode") === "false") {
+                    document.documentElement.dataset.theme = "light";
+                }
+            } catch {
+                // Keep the default dark theme if storage is unavailable.
+            }
+        </script>
+        <style>
+            html { background-color: #f5f0e8; }
+            html[data-theme="dark"] { color-scheme: dark; background-color: #1a1a1a; color: white; }
+        </style>
+        <link rel="icon" type="image/jpeg" href="/src/assets/favicon.jpg" />
+        <link rel="preload" as="image" href="/src/assets/avatar.webp" fetchpriority="high" data-home-only />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="MCKwHfsZwh-UMpTUhTwgcSfs5xjs48Neh9AteX4fDN0" />
         <!-- page metadata -->

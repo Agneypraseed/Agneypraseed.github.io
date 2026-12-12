@@ -1,8 +1,7 @@
 import useIsMobile from "../hooks/useIsMobile";
 
-const DarkModeToggle = ({ darkMode, toggleDarkMode, isHomePage }) => {
+const DarkModeToggle = ({ darkMode, toggleDarkMode }) => {
     const { isMobile } = useIsMobile();
-    const useWhiteBg = !darkMode && !isHomePage;
     const btnSize = isMobile ? "42px" : "50px";
 
     // On mobile, the dark mode toggle is inside the Navbar pill
@@ -22,16 +21,12 @@ const DarkModeToggle = ({ darkMode, toggleDarkMode, isHomePage }) => {
                 style={{
                     background: darkMode 
                         ? "rgba(30, 30, 30, 0.6)" 
-                        : useWhiteBg
-                            ? "rgba(255, 255, 255, 0.9)"
-                            : "rgba(255, 255, 255, 0.25)",
+                        : "rgba(255, 255, 255, 0.9)",
                     backdropFilter: "blur(10px)",
                     WebkitBackdropFilter: "blur(10px)",
                     border: darkMode 
                         ? "1px solid rgba(255, 255, 255, 0.1)" 
-                        : useWhiteBg
-                            ? "1px solid rgba(0, 0, 0, 0.1)"
-                            : "1px solid rgba(255, 255, 255, 0.4)",
+                        : "1px solid rgba(0, 0, 0, 0.1)",
                     borderRadius: "50%",
                     width: btnSize,
                     height: btnSize,
@@ -43,9 +38,7 @@ const DarkModeToggle = ({ darkMode, toggleDarkMode, isHomePage }) => {
                         "transform 420ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out)",
                     boxShadow: darkMode 
                         ? "0 8px 32px rgba(0, 0, 0, 0.3)" 
-                        : useWhiteBg
-                            ? "0 4px 16px rgba(0, 0, 0, 0.06)"
-                            : "0 8px 32px rgba(0, 0, 0, 0.1)",
+                        : "0 4px 16px rgba(0, 0, 0, 0.06)",
                     "--toggle-rotation": darkMode ? "360deg" : "0deg",
                     transform: `rotate(${darkMode ? "360deg" : "0deg"}) scale(1)`,
                 }}
@@ -59,9 +52,7 @@ const DarkModeToggle = ({ darkMode, toggleDarkMode, isHomePage }) => {
                     e.currentTarget.style.transform = `rotate(${darkMode ? "360deg" : "0deg"}) scale(1)`;
                     e.currentTarget.style.boxShadow = darkMode 
                         ? "0 8px 32px rgba(0, 0, 0, 0.3)" 
-                        : useWhiteBg
-                            ? "0 4px 16px rgba(0, 0, 0, 0.06)"
-                            : "0 8px 32px rgba(0, 0, 0, 0.1)";
+                        : "0 4px 16px rgba(0, 0, 0, 0.06)";
                 }}
             >
                 {darkMode ? (

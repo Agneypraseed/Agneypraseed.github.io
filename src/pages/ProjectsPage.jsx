@@ -3,6 +3,7 @@ import Footer from "../components/Footer";
 import EventPhotoDialog from "../components/EventPhotoDialog";
 import useIsMobile from "../hooks/useIsMobile";
 import psyduckImg from "../assets/psyduck.png";
+import handoverResults from "../assets/clinical-handover-results.svg";
 import nanoCuratorDemo from "../assets/nano-curator-demo.mp4";
 import neuralCanvasDemo from "../assets/neural-canvas-demo.mp4";
 import nemodocDemo from "../assets/nemodoc-demo.mp4";
@@ -15,15 +16,13 @@ import devdayPhoto4 from "../assets/onstage/devday4.jpeg";
 const projects = [
     {
         id: 10,
-        title: "distilLLM",
-        description: "Offline clinical handover drafts with a source citation for each paragraph.",
-        tags: ["Qwen3.5-4B", "LoRA", "Distil Labs"],
-        highlights: [
-            "Fine-tuned Qwen3.5-4B on 3,000 handovers. GLM 5.3 Low Thinking scored agreement with reference drafts on 100 held-out notes. The mean score rose from 50.19% to 96.88%.",
-            "Kimi K3.1 Pro checked 60 drafts against the original notes with model identities hidden. Of those drafts, 52 met every review criterion and six contained critical errors.",
-        ],
-        weights: "https://github.com/Agneypraseed/distilLLM/releases/tag/narrative-qwen35-4b-v1",
-        github: "https://github.com/Agneypraseed/distilLLM",
+        title: "Post-Training Qwen with GLM 5.3 as the Teacher",
+        description: "Fine-tuned four Qwen models to turn clinical notes into shift handovers using examples written by GLM 5.3. The 4B model trained on 18,319 pairs runs offline on a laptop CPU.",
+        tags: ["LLM", "Post-Training", "Distillation", "GLM", "QWEN"],
+        image: {
+            src: handoverResults,
+            alt: "Fine-tuning gains on 300 held-out clinical notes. Qwen3.5-4B gained 33.6 percentage points, 2B gained 48.0, 0.8B gained 48.8 and Qwen3-0.6B gained 38.0.",
+        },
     },
     {
         id: 9,
@@ -221,6 +220,7 @@ const ProjectsPage = ({ darkMode }) => {
                             boxShadow: darkMode ? "0 8px 32px rgba(0, 0, 0, 0.15)" : "0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04)",
                             padding: isMobile ? "1.25rem" : "1.5rem",
                             display: "flex",
+                            alignSelf: project.image ? "start" : undefined,
                             flexDirection: "column",
                             transition: "transform 0.3s ease, box-shadow 0.3s ease",
                         }}
@@ -247,7 +247,30 @@ const ProjectsPage = ({ darkMode }) => {
                             {project.title}
                         </h3>
 
-                        {/* Video demo if available */}
+                        {project.image && (
+                            <a
+                                href={project.image.src}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Open the full-size fine-tuning chart"
+                                style={{ cursor: "zoom-in", marginBottom: "0.75rem" }}
+                            >
+                                <img
+                                    src={project.image.src}
+                                    alt={project.image.alt}
+                                    width="883"
+                                    height="413"
+                                    style={{
+                                        display: "block",
+                                        width: "100%",
+                                        height: "auto",
+                                        padding: darkMode ? "0.5rem" : 0,
+                                        background: "#fff",
+                                        borderRadius: darkMode ? "10px" : 0,
+                                    }}
+                                />
+                            </a>
+                        )}
                         {project.video && (
                             <VideoPlayer src={project.video} darkMode={darkMode} />
                         )}
@@ -268,83 +291,56 @@ const ProjectsPage = ({ darkMode }) => {
                             </span>
                         )}
 
-                        {/* Description */}
-                        <p style={{
-                            color: darkMode ? "rgba(255, 255, 255, 0.7)" : "#4b5563",
-                            fontSize: isMobile ? "0.85rem" : "0.9rem",
-                            lineHeight: "1.5",
-                            margin: "0 0 1rem 0",
-                            flex: project.highlights ? "none" : "1",
-                            whiteSpace: "pre-line",
-                        }}>
-                            {project.highlights ? <strong>{project.description}</strong> : project.description}
-                        </p>
-
-                        {/* Tags */}
-                        <div style={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: "0.5rem",
-                            marginBottom: "1rem",
-                        }}>
-                            {project.tags.map((tag, idx) => (
-                                <span
-                                    key={idx}
-                                    style={{
-                                        background: darkMode ? "rgba(255, 255, 255, 0.1)" : "#f3f4f6",
-                                        color: darkMode ? "rgba(255, 255, 255, 0.8)" : "#374151",
-                                        fontSize: "0.75rem",
-                                        padding: "4px 10px",
-                                        borderRadius: "8px",
-                                    }}
-                                >
-                                    {tag}
-                                </span>
-                            ))}
-                            {project.event && (
-                                <button
-                                    type="button"
-                                    className={`event-photo-tag${darkMode ? " event-photo-tag--dark" : ""}`}
-                                    aria-haspopup="dialog"
-                                    onClick={() => setActiveEvent(project.event)}
-                                >
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                                        <rect x="3" y="5" width="18" height="15" rx="3" />
-                                        <circle cx="12" cy="12.5" r="3.5" />
-                                        <path d="m8 5 1-2h6l1 2" />
-                                    </svg>
-                                    {project.event.title}
-                                </button>
-                            )}
-                        </div>
-
-                        {project.highlights && (
-                            <ul style={{
-                                color: darkMode ? "rgba(255, 255, 255, 0.8)" : "#374151",
+                        {project.description && (
+                            <p style={{
+                                color: darkMode ? "rgba(255, 255, 255, 0.7)" : "#4b5563",
                                 fontSize: isMobile ? "0.85rem" : "0.9rem",
                                 lineHeight: "1.5",
-                                paddingLeft: "1.25rem",
-                                margin: "0 0 1rem",
-                                display: "grid",
-                                gap: "0.5rem",
+                                margin: "0 0 1rem 0",
+                                flex: "1",
+                                whiteSpace: "pre-line",
                             }}>
-                                {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
-                            </ul>
+                                {project.description}
+                            </p>
                         )}
-                        {project.weights && (
-                            <a
-                                href={project.weights}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                    alignSelf: "flex-start",
-                                    margin: "auto 0 0.75rem",
-                                    color: darkMode ? "#93c5fd" : "#1d4ed8",
-                                    fontSize: "0.9rem",
-                                }}
-                            >
-                                LoRA adapter weights
-                            </a>
+
+                        {project.tags && (
+                            <div style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: "0.5rem",
+                                marginBottom: project.github ? "1rem" : 0,
+                            }}>
+                                {project.tags.map((tag, idx) => (
+                                    <span
+                                        key={idx}
+                                        style={{
+                                            background: darkMode ? "rgba(255, 255, 255, 0.1)" : "#f3f4f6",
+                                            color: darkMode ? "rgba(255, 255, 255, 0.8)" : "#374151",
+                                            fontSize: "0.75rem",
+                                            padding: "4px 10px",
+                                            borderRadius: "8px",
+                                        }}
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                                {project.event && (
+                                    <button
+                                        type="button"
+                                        className={`event-photo-tag${darkMode ? " event-photo-tag--dark" : ""}`}
+                                        aria-haspopup="dialog"
+                                        onClick={() => setActiveEvent(project.event)}
+                                    >
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="15" rx="3" />
+                                            <circle cx="12" cy="12.5" r="3.5" />
+                                            <path d="m8 5 1-2h6l1 2" />
+                                        </svg>
+                                        {project.event.title}
+                                    </button>
+                                )}
+                            </div>
                         )}
 
                         {/* GitHub Button */}
