@@ -6,7 +6,7 @@ import SakuraEffect from "../components/SakuraEffect";
 import resume from "../assets/resume.pdf";
 import useIsMobile from "../hooks/useIsMobile";
 
-import portraitImg from "../assets/portrait.jpg";
+import portraitImg from "../assets/portrait.jpeg";
 import ghibliImg from "../assets/ghibli.jpg";
 
 const AboutPage = ({ darkMode }) => {
