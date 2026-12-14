@@ -19,6 +19,16 @@
 }
 
 .event-photo-tag:hover { filter: brightness(0.95); }
+.project-image-trigger {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.project-image-trigger:focus-visible,
 .event-photo-tag:focus-visible,
 .event-dialog button:focus-visible { outline: 2px solid #9b8c51; outline-offset: 3px; }
 
@@ -58,6 +68,11 @@
 .event-dialog__close:hover, .event-dialog__arrow:hover { background: var(--event-border); }
 .event-dialog__figure { margin: 0; }
 .event-dialog__photo { display: block; width: 100%; max-height: 54dvh; aspect-ratio: 3 / 2; object-fit: contain; background: #151713; border-radius: 10px; }
+.event-dialog--single .event-dialog__photo {
+    max-height: 72dvh;
+    aspect-ratio: auto;
+    background: #fff;
+}
 .event-dialog__navigation { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--event-border); padding-top: 18px; margin-top: 18px; }
 .event-dialog__arrow { font-size: 1.2rem; }
 .event-dialog__thumbnails { display: flex; gap: 8px; min-width: 0; }

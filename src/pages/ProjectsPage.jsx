@@ -21,9 +21,17 @@ const projects = [
         tags: ["LLM", "Post-Training", "Distillation", "GLM", "QWEN"],
         github: "https://github.com/Agneypraseed/distilLLM",
         image: {
+            title: "Qwen fine-tuning results",
             src: handoverResults,
             alt: "Fine-tuning gains on 300 held-out clinical notes. Qwen3.5-4B gained 33.6 percentage points, 2B gained 48.0, 0.8B gained 48.8 and Qwen3-0.6B gained 38.0.",
         },
+    },
+    {
+        id: 11,
+        title: "LaLiga + UCL Predictor",
+        description: "Forecasts LaLiga and Champions League matches using Elo ratings, Poisson modelling and logistic regression, then simulates league standings and knockout rounds.",
+        tags: ["Python", "Scikit-learn", "Pandas", "NumPy", "Streamlit"],
+        liveUrl: "https://laliga-ucl-simulator.streamlit.app/",
     },
     {
         id: 9,
@@ -41,6 +49,7 @@ const projects = [
         video: nemodocDemo,
         event: {
             title: "OpenAI DevDay Hackathon",
+            eyebrow: "NemoDoc · On stage",
             photos: [
                 { src: devdayPhoto1, alt: "Introducing NemoDoc on stage" },
                 { src: devdayPhoto2, alt: "Sharing the demo with fellow builders" },
@@ -141,7 +150,7 @@ const ProjectsPage = ({ darkMode }) => {
     const prevDarkMode = useRef(darkMode);
     const [showPsyduck, setShowPsyduck] = useState(false);
     const [psyduckPos, setPsyduckPos] = useState({ top: "50%", left: "50%" });
-    const [activeEvent, setActiveEvent] = useState(null);
+    const [activeGallery, setActiveGallery] = useState(null);
 
     useEffect(() => {
         // Trigger on transition from Dark (true) to Light (false)
@@ -249,12 +258,12 @@ const ProjectsPage = ({ darkMode }) => {
                         </h3>
 
                         {project.image && (
-                            <a
-                                href={project.image.src}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Open the full-size fine-tuning chart"
-                                style={{ cursor: "zoom-in", marginBottom: "0.75rem" }}
+                            <button
+                                type="button"
+                                className="project-image-trigger"
+                                aria-haspopup="dialog"
+                                aria-label={`Open ${project.image.title}`}
+                                onClick={() => setActiveGallery({ title: project.image.title, photos: [project.image] })}
                             >
                                 <img
                                     src={project.image.src}
@@ -270,7 +279,7 @@ const ProjectsPage = ({ darkMode }) => {
                                         borderRadius: darkMode ? "10px" : 0,
                                     }}
                                 />
-                            </a>
+                            </button>
                         )}
                         {project.video && (
                             <VideoPlayer src={project.video} darkMode={darkMode} />
@@ -310,7 +319,7 @@ const ProjectsPage = ({ darkMode }) => {
                                 display: "flex",
                                 flexWrap: "wrap",
                                 gap: "0.5rem",
-                                marginBottom: project.github ? "1rem" : 0,
+                                marginBottom: project.github || project.liveUrl ? "1rem" : 0,
                             }}>
                                 {project.tags.map((tag, idx) => (
                                     <span
@@ -331,7 +340,7 @@ const ProjectsPage = ({ darkMode }) => {
                                         type="button"
                                         className={`event-photo-tag${darkMode ? " event-photo-tag--dark" : ""}`}
                                         aria-haspopup="dialog"
-                                        onClick={() => setActiveEvent(project.event)}
+                                        onClick={() => setActiveGallery(project.event)}
                                     >
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                                             <rect x="3" y="5" width="18" height="15" rx="3" />
@@ -344,10 +353,9 @@ const ProjectsPage = ({ darkMode }) => {
                             </div>
                         )}
 
-                        {/* GitHub Button */}
-                        {project.github && (
+                        {(project.github || project.liveUrl) && (
                             <a
-                                href={project.github}
+                                href={project.liveUrl || project.github}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 style={{
@@ -371,18 +379,18 @@ const ProjectsPage = ({ darkMode }) => {
                                     e.currentTarget.style.background = darkMode ? "rgba(255, 255, 255, 0.1)" : "#1a1a1a";
                                 }}
                             >
-                                <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor">
+                                {!project.liveUrl && <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                                     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                                </svg>
-                                View on GitHub
+                                </svg>}
+                                {project.liveUrl ? "Open predictor" : "View on GitHub"}
                             </a>
                         )}
                     </div>
                 ))}
             </div>
 
-            {activeEvent && (
-                <EventPhotoDialog event={activeEvent} darkMode={darkMode} onClose={() => setActiveEvent(null)} />
+            {activeGallery && (
+                <EventPhotoDialog gallery={activeGallery} darkMode={darkMode} onClose={() => setActiveGallery(null)} />
             )}
 
             {/* Psyduck Easter Egg Animation */}
