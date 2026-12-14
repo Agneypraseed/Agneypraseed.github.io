@@ -19,6 +19,7 @@ const projects = [
         title: "Post-Training Qwen with GLM 5.3 as the Teacher",
         description: "Fine-tuned four Qwen models to turn clinical notes into shift handovers using examples written by GLM 5.3. The 4B model trained on 18,319 pairs runs offline on a laptop CPU.",
         tags: ["LLM", "Post-Training", "Distillation", "GLM", "QWEN"],
+        github: "https://github.com/Agneypraseed/distilLLM",
         image: {
             src: handoverResults,
             alt: "Fine-tuning gains on 300 held-out clinical notes. Qwen3.5-4B gained 33.6 percentage points, 2B gained 48.0, 0.8B gained 48.8 and Qwen3-0.6B gained 38.0.",
